@@ -1,0 +1,47 @@
+export type Currency = 'IDR' | 'USD' | 'USDT';
+
+export type TransactionType = 'income' | 'expense';
+
+export interface Transaction {
+  id: string;
+  type: TransactionType;
+  amount: number;
+  currency: Currency;
+  category: string;
+  description: string;
+  date: string;
+}
+
+export const INCOME_CATEGORIES = [
+  'Studio Income',
+  'Project Payment',
+  'Freelance',
+  'Commission',
+  'Passive Income',
+  'Other Income',
+];
+
+export const EXPENSE_CATEGORIES = [
+  'Equipment',
+  'Software',
+  'Rent',
+  'Utilities',
+  'Marketing',
+  'Salary',
+  'Office Supplies',
+  'Food & Drinks',
+  'Travel',
+  'Other Expense',
+];
+
+export const CURRENCY_SYMBOLS: Record<Currency, string> = {
+  IDR: 'Rp',
+  USD: '$',
+  USDT: '₮',
+};
+
+export const CURRENCY_RATES: Record<Currency, number> = {
+  IDR: 1,
+  USD: 16500,
+  USDT: 16500,
+};
