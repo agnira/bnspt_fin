@@ -59,7 +59,7 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
           className={`flex-1 py-2 rounded-lg font-medium text-sm transition-colors ${
             type === 'income'
               ? 'bg-emerald-500 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
           }`}
         >
           Income
@@ -70,7 +70,7 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
           className={`flex-1 py-2 rounded-lg font-medium text-sm transition-colors ${
             type === 'expense'
               ? 'bg-rose-500 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
           }`}
         >
           Expense
@@ -79,7 +79,7 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Amount</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Amount</label>
           <input
             type="number"
             step="any"
@@ -87,15 +87,15 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
             onChange={e => setAmount(e.target.value)}
             placeholder="0"
             required
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">Currency</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Currency</label>
           <select
             value={currency}
             onChange={e => setCurrency(e.target.value as Currency)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
           >
             <option value="IDR">IDR - Rp</option>
             <option value="USD">USD - $</option>
@@ -105,12 +105,12 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
         <select
           value={category}
           onChange={e => setCategory(e.target.value)}
           required
-          className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
         >
           <option value="">Select category</option>
           {categories.map(c => (
@@ -120,24 +120,24 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
         <input
           type="text"
           value={description}
           onChange={e => setDescription(e.target.value)}
           placeholder="Optional note..."
-          className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Date</label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Date</label>
         <input
           type="date"
           value={date}
           onChange={e => setDate(e.target.value)}
           required
-          className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
         />
       </div>
 
@@ -146,7 +146,7 @@ export default function TransactionForm({ initialData, onSubmit, onClose }: Prop
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 bg-slate-100 text-slate-600 rounded-lg font-medium text-sm hover:bg-slate-200 transition-colors"
+            className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg font-medium text-sm hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
           >
             Cancel
           </button>

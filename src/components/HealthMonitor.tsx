@@ -9,13 +9,13 @@ interface Props {
 
 function HealthCard({ label, value, color, icon }: { label: string; value: string; color: string; icon: string }) {
   return (
-    <div className="bg-white rounded-lg border border-slate-200 p-4 flex items-center gap-3">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 flex items-center gap-3">
       <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg ${color}`}>
         {icon}
       </div>
       <div>
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className="text-base font-bold text-slate-800">{value}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="text-base font-bold text-slate-800 dark:text-slate-100">{value}</p>
       </div>
     </div>
   );
@@ -40,9 +40,9 @@ export default function HealthMonitor({ transactions, currency }: Props) {
   return (
     <div className="space-y-4">
       <div className={`rounded-xl border p-5 ${status.bg} ${status.border}`}>
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Studio Health</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Studio Health</p>
         <p className={`text-2xl font-bold ${status.color}`}>{status.label}</p>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           {net <= 0
             ? 'Expenses exceed income — review costs urgently.'
             : expenseRatio > 80
@@ -81,9 +81,9 @@ export default function HealthMonitor({ transactions, currency }: Props) {
       </div>
 
       {totalIncome > 0 && (
-        <div className="bg-white rounded-lg border border-slate-200 p-4">
-          <p className="text-xs text-slate-500 mb-2">Expense-to-Income Ratio</p>
-          <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Expense-to-Income Ratio</p>
+          <div className="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-3 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
                 expenseRatio > 80 ? 'bg-rose-500' : expenseRatio > 50 ? 'bg-amber-500' : 'bg-emerald-500'
@@ -91,7 +91,7 @@ export default function HealthMonitor({ transactions, currency }: Props) {
               style={{ width: `${Math.min(expenseRatio, 100)}%` }}
             />
           </div>
-          <div className="flex justify-between text-xs text-slate-400 mt-1">
+          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-1">
             <span>0%</span>
             <span>50%</span>
             <span>100%</span>

@@ -29,11 +29,11 @@ export default function AuthScreen({ onAuthenticated }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 w-full max-w-sm">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 w-full max-w-sm">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-slate-800">Studio Finance</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Studio Finance</h1>
+          <p className="text-sm text-slate-400 dark:text-slate-400 mt-1">
             {firstTime ? 'Create a password to secure your data' : 'Enter your password'}
           </p>
         </div>
@@ -44,7 +44,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
             onChange={e => setPw(e.target.value)}
             placeholder="Password"
             autoFocus
-            className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full px-4 py-2.5 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
           />
           {error && <p className="text-xs text-rose-500">{error}</p>}
           <button

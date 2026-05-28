@@ -41,7 +41,7 @@ export default function FinanceChart({ monthlyData, transactions, currency }: Pr
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-sm font-semibold text-slate-700 mb-3">
+        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">
           Monthly Income vs Expenses ({symbol})
         </h3>
         <ResponsiveContainer width="100%" height={260}>
@@ -58,7 +58,7 @@ export default function FinanceChart({ monthlyData, transactions, currency }: Pr
 
       {pieData.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-slate-700 mb-3">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">
             Expense Distribution ({symbol})
           </h3>
           <ResponsiveContainer width="100%" height={260}>

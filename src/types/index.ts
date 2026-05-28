@@ -14,6 +14,7 @@ export interface Transaction {
 
 export const INCOME_CATEGORIES = [
   'Studio Income',
+  'Balance Move',
   'Project Payment',
   'Freelance',
   'Commission',
@@ -22,6 +23,7 @@ export const INCOME_CATEGORIES = [
 ];
 
 export const EXPENSE_CATEGORIES = [
+  'Balance Move',
   'Equipment',
   'Software',
   'Rent',

@@ -57,15 +57,15 @@ export function useSupabaseTransactions() {
     }
   }, []);
 
-  const getSummary = useCallback((currency: Currency) => {
-    const filtered = transactions.filter(t => t.currency === currency);
+  const getSummary = useCallback((currency: Currency, includeBalanceMoves = false) => {
+    const filtered = transactions.filter(t => t.currency === currency && (includeBalanceMoves || t.category !== 'Balance Move'));
     const totalIncome = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const totalExpense = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     return { totalIncome, totalExpense, net: totalIncome - totalExpense };
   }, [transactions]);
 
-  const getMonthlyData = useCallback((currency: Currency) => {
-    const filtered = transactions.filter(t => t.currency === currency);
+  const getMonthlyData = useCallback((currency: Currency, includeBalanceMoves = false) => {
+    const filtered = transactions.filter(t => t.currency === currency && (includeBalanceMoves || t.category !== 'Balance Move'));
     const map = new Map<string, { income: number; expense: number }>();
     for (const t of filtered) {
       const month = t.date.slice(0, 7);
@@ -79,9 +79,9 @@ export function useSupabaseTransactions() {
       .map(([month, data]) => ({ month, ...data }));
   }, [transactions]);
 
-  const getCombinedSummary = useCallback(() => {
+  const getCombinedSummary = useCallback((includeBalanceMoves = false) => {
     const perCurrency = CURRENCIES.map(c => {
-      const txs = transactions.filter(t => t.currency === c);
+      const txs = transactions.filter(t => t.currency === c && (includeBalanceMoves || t.category !== 'Balance Move'));
       const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
       const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
       return {
@@ -94,9 +94,10 @@ export function useSupabaseTransactions() {
     return { perCurrency, totalIncomeIDR, totalExpenseIDR, netIDR: totalIncomeIDR - totalExpenseIDR };
   }, [transactions]);
 
-  const getCombinedMonthlyData = useCallback(() => {
+  const getCombinedMonthlyData = useCallback((includeBalanceMoves = false) => {
     const map = new Map<string, { income: number; expense: number }>();
     for (const t of transactions) {
+      if (!includeBalanceMoves && t.category === 'Balance Move') continue;
       const month = t.date.slice(0, 7);
       const entry = map.get(month) || { income: 0, expense: 0 };
       const amountIDR = toIDR(t.amount, t.currency);

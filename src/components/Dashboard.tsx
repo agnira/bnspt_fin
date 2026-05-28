@@ -48,7 +48,7 @@ function healthFromRatio(ratio: number): { label: string; color: string; bg: str
 function StatCard({ label, value, color, bg, size }: { label: string; value: string; color: string; bg: string; size?: 'sm' | 'lg' }) {
   return (
     <div className={`rounded-xl border ${bg} p-4 ${size === 'lg' ? 'lg:col-span-2' : ''}`}>
-      <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">{label}</p>
       <p className={`${size === 'lg' ? 'text-3xl' : 'text-xl'} font-bold ${color}`}>{value}</p>
     </div>
   );
@@ -58,10 +58,10 @@ function HealthCard({ title, ratio, health }: { title: string; ratio: number; he
   return (
     <div className={`rounded-xl border p-5 ${health.bg} ${health.border}`}>
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{title}</p>
+        <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">{title}</p>
         <p className={`text-lg font-bold ${health.color}`}>{health.label}</p>
       </div>
-      <div className="w-full bg-slate-200/60 rounded-full h-2.5 overflow-hidden">
+      <div className="w-full bg-slate-200/60 dark:bg-slate-600/60 rounded-full h-2.5 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all ${health.label === 'Healthy' ? 'bg-emerald-500' : health.label === 'Fair' ? 'bg-blue-500' : health.label === 'Warning' ? 'bg-amber-500' : 'bg-rose-500'}`}
           style={{ width: `${Math.min(ratio, 100)}%` }}
@@ -140,28 +140,28 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
         {monthsWithData.length > 0 ? (
           <HealthCard title="Current Month Health" ratio={cmRatio} health={cmHealth} />
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Current Month Health</p>
-            <p className="text-slate-400 text-sm">No data this month</p>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 p-5">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Current Month Health</p>
+            <p className="text-slate-400 dark:text-slate-500 text-sm">No data this month</p>
           </div>
         )}
         {monthsWithData.length > 0 ? (
           <HealthCard title="Average Health" ratio={avgRatio} health={avgHealth} />
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400 mb-1">Average Health</p>
-            <p className="text-slate-400 text-sm">No data yet</p>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 p-5">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Average Health</p>
+            <p className="text-slate-400 dark:text-slate-500 text-sm">No data yet</p>
           </div>
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 className="text-sm font-semibold text-slate-700 mb-3">Per-Currency Breakdown (in IDR)</h3>
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Per-Currency Breakdown (in IDR)</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200">
-                <th className="text-left py-2 pr-4 font-medium text-slate-600">Currency</th>
+              <tr className="border-b border-slate-200 dark:border-slate-700">
+                <th className="text-left py-2 pr-4 font-medium text-slate-600 dark:text-slate-300">Currency</th>
                 <th className="text-right py-2 px-4 font-medium text-emerald-600">Income</th>
                 <th className="text-right py-2 px-4 font-medium text-rose-600">Expenses</th>
                 <th className="text-right py-2 pl-4 font-medium text-slate-600">Net</th>
@@ -169,8 +169,8 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
             </thead>
             <tbody>
               {perCurrency.map(pc => (
-                <tr key={pc.currency} className="border-b border-slate-100">
-                  <td className="py-2 pr-4 text-slate-700 font-medium">{pc.currency} <span className="text-slate-400 font-normal">{CURRENCY_LABELS[pc.currency]}</span></td>
+                <tr key={pc.currency} className="border-b border-slate-100 dark:border-slate-700">
+                  <td className="py-2 pr-4 text-slate-700 dark:text-slate-200 font-medium">{pc.currency} <span className="text-slate-400 dark:text-slate-500 font-normal">{CURRENCY_LABELS[pc.currency]}</span></td>
                   <td className="py-2 px-4 text-right text-emerald-600">{formatCurrency(pc.incomeIDR, 'IDR')}</td>
                   <td className="py-2 px-4 text-right text-rose-600">{formatCurrency(pc.expenseIDR, 'IDR')}</td>
                   <td className={`py-2 pl-4 text-right font-medium ${pc.netIDR >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -181,7 +181,7 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td className="py-3 pr-4 text-slate-800">Total</td>
+                <td className="py-3 pr-4 text-slate-800 dark:text-slate-100">Total</td>
                 <td className="py-3 px-4 text-right text-emerald-600">{formatCurrency(totalIncomeIDR, 'IDR')}</td>
                 <td className="py-3 px-4 text-right text-rose-600">{formatCurrency(totalExpenseIDR, 'IDR')}</td>
                 <td className={`py-3 pl-4 text-right ${netIDR >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -193,8 +193,8 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 className="text-sm font-semibold text-slate-700 mb-3">Monthly Income vs Expenses (IDR)</h3>
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Monthly Income vs Expenses (IDR)</h3>
         {monthlyData.length > 0 ? (
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={monthlyData}>
@@ -207,13 +207,13 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
             </BarChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-sm text-slate-400 text-center py-8">No data yet</p>
+          <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-8">No data yet</p>
         )}
       </div>
 
       {pieData.filter(d => d.value > 0).length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
-          <h3 className="text-sm font-semibold text-slate-700 mb-3">Expense Distribution (IDR)</h3>
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Expense Distribution (IDR)</h3>
           <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie

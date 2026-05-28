@@ -10,6 +10,9 @@ import Dashboard from './components/Dashboard';
 import MonthlyReport from './components/MonthlyReport';
 import FinanceChart from './components/FinanceChart';
 import HealthMonitor from './components/HealthMonitor';
+import ExportCsv from './components/ExportCsv';
+import { useTheme } from './hooks/useTheme';
+import ThemeToggle from './components/ThemeToggle';
 
 const CURRENCIES: Currency[] = ['IDR', 'USD', 'USDT'];
 
@@ -23,17 +26,28 @@ export default function App() {
   const [activeCurrency, setActiveCurrency] = useState<Currency>('IDR');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [showBalanceMoves, setShowBalanceMoves] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   if (!authenticated) {
     return <AuthScreen onAuthenticated={() => setAuthenticated(true)} />;
   }
 
-  const monthlyData = getMonthlyData(activeCurrency);
-  const summary = getSummary(activeCurrency);
-  const combinedSummary = getCombinedSummary();
-  const combinedMonthlyData = getCombinedMonthlyData();
+  const monthlyData = getMonthlyData(activeCurrency, showBalanceMoves);
+  const summary = getSummary(activeCurrency, showBalanceMoves);
+  const combinedSummary = getCombinedSummary(showBalanceMoves);
+  const combinedMonthlyData = getCombinedMonthlyData(showBalanceMoves);
 
   const isDashboard = activeTab === 'dashboard';
+
+  const summaryTransactions = showBalanceMoves
+    ? transactions
+    : transactions.filter(t => t.category !== 'Balance Move');
+
+  const baseTransactions = isDashboard ? transactions : transactions.filter(t => t.currency === activeCurrency);
+  const visibleTransactions = showBalanceMoves
+    ? baseTransactions
+    : baseTransactions.filter(t => t.category !== 'Balance Move');
 
   const handleOpenAdd = () => {
     setEditingTx(null);
@@ -54,36 +68,39 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+      <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-slate-800">Studio Finance</h1>
-            <p className="text-xs text-slate-400">Track income & expenses</p>
+            <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Studio Finance</h1>
+            <p className="text-xs text-slate-400 dark:text-slate-400">Track income & expenses</p>
           </div>
-          {!isDashboard && (
-            <div className="flex gap-1 bg-slate-100 rounded-lg p-1">
-              {CURRENCIES.map(c => (
-                <button
-                  key={c}
-                  onClick={() => setActiveCurrency(c)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    activeCurrency === c
-                      ? 'bg-white text-slate-800 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            {!isDashboard && (
+              <div className="flex gap-1 bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
+                {CURRENCIES.map(c => (
+                  <button
+                    key={c}
+                    onClick={() => setActiveCurrency(c)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      activeCurrency === c
+                        ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {loading ? (
-          <div className="flex items-center justify-center py-20 text-slate-400 text-sm">Loading...</div>
+          <div className="flex items-center justify-center py-20 text-slate-400 dark:text-slate-500 text-sm">Loading...</div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             <div className="lg:col-span-1 space-y-4">
@@ -94,24 +111,36 @@ export default function App() {
                 + Add Transaction
               </button>
 
+              <ExportCsv transactions={transactions} />
+
+              <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showBalanceMoves}
+                  onChange={e => setShowBalanceMoves(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-400"
+                />
+                Show Balance Moves
+              </label>
+
               {!isDashboard && (
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider font-medium mb-2">Quick Summary</p>
+                <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-2">Quick Summary</p>
                   <div className="space-y-1.5 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Income</span>
+                      <span className="text-slate-600 dark:text-slate-300">Income</span>
                       <span className="font-semibold text-emerald-600">
                         {summary.totalIncome.toLocaleString()}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Expenses</span>
+                      <span className="text-slate-600 dark:text-slate-300">Expenses</span>
                       <span className="font-semibold text-rose-600">
                         {summary.totalExpense.toLocaleString()}
                       </span>
                     </div>
-                    <div className="border-t border-slate-100 pt-1.5 flex justify-between">
-                      <span className="text-slate-600">Net</span>
+                    <div className="border-t border-slate-100 dark:border-slate-700 pt-1.5 flex justify-between">
+                      <span className="text-slate-600 dark:text-slate-300">Net</span>
                       <span className={`font-bold ${summary.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {summary.net.toLocaleString()}
                       </span>
@@ -122,8 +151,8 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200">
-                <div className="flex border-b border-slate-200">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <div className="flex border-b border-slate-200 dark:border-slate-700">
                   {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health']] as const).map(([key, label]) => (
                     <button
                       key={key}
@@ -131,7 +160,7 @@ export default function App() {
                       className={`flex-1 py-3 text-sm font-medium transition-colors ${
                         activeTab === key
                           ? 'text-indigo-600 border-b-2 border-indigo-600'
-                          : 'text-slate-500 hover:text-slate-700'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                       }`}
                     >
                       {label}
@@ -140,24 +169,24 @@ export default function App() {
                 </div>
                 <div className="p-5">
                   {isDashboard ? (
-                    <Dashboard summary={combinedSummary} monthlyData={combinedMonthlyData} transactions={transactions} />
+                    <Dashboard summary={combinedSummary} monthlyData={combinedMonthlyData} transactions={summaryTransactions} />
                   ) : activeTab === 'report' ? (
                     <MonthlyReport data={monthlyData} currency={activeCurrency} />
                   ) : activeTab === 'chart' ? (
-                    <FinanceChart monthlyData={monthlyData} transactions={transactions} currency={activeCurrency} />
+                    <FinanceChart monthlyData={monthlyData} transactions={summaryTransactions} currency={activeCurrency} />
                   ) : (
-                    <HealthMonitor transactions={transactions} currency={activeCurrency} />
+                    <HealthMonitor transactions={summaryTransactions} currency={activeCurrency} />
                   )}
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-lg font-semibold text-slate-800">Transactions</h2>
-                  <span className="text-xs text-slate-400">{transactions.length} records</span>
+                  <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Transactions</h2>
+                  <span className="text-xs text-slate-400 dark:text-slate-500">{visibleTransactions.length} records</span>
                 </div>
                 <TransactionList
-                  transactions={isDashboard ? transactions : transactions.filter(t => t.currency === activeCurrency)}
+                  transactions={visibleTransactions}
                   onEdit={handleOpenEdit}
                   onDelete={deleteTransaction}
                 />
