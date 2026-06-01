@@ -10,6 +10,18 @@ export interface Transaction {
   category: string;
   description: string;
   date: string;
+  fixed_id?: string | null;
+  profile_name?: string;
+}
+
+export interface FixedTransaction {
+  id: string;
+  type: TransactionType;
+  amount: number;
+  currency: Currency;
+  category: string;
+  description: string;
+  profile_name?: string;
 }
 
 export const INCOME_CATEGORIES = [

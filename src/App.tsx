@@ -1,33 +1,93 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import type { Currency, Transaction } from './types';
 import { useSupabaseTransactions } from './hooks/useSupabaseTransactions';
 import { useExchangeRates } from './hooks/useExchangeRates';
 import AuthScreen from './components/AuthScreen';
 import TransactionModal from './components/TransactionModal';
 import TransactionForm from './components/TransactionForm';
+import FixedTransactionModal from './components/FixedTransactionModal';
 import TransactionList from './components/TransactionList';
 import Dashboard from './components/Dashboard';
 import MonthlyReport from './components/MonthlyReport';
 import FinanceChart from './components/FinanceChart';
 import HealthMonitor from './components/HealthMonitor';
 import ExportCsv from './components/ExportCsv';
+import ProfileManager from './components/ProfileManager';
 import { useTheme } from './hooks/useTheme';
 import ThemeToggle from './components/ThemeToggle';
+
+const STORAGE_KEY = 'studio_finance_profiles';
+const ACTIVE_KEY = 'studio_finance_active_profile';
+
+function loadProfiles(): string[] {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) return JSON.parse(data);
+  } catch {}
+  return ['Personal'];
+}
+
+function saveProfiles(profiles: string[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+}
+
+function loadActiveProfile(fallback: string[]): string {
+  const saved = localStorage.getItem(ACTIVE_KEY);
+  if (saved && fallback.includes(saved)) return saved;
+  return fallback[0];
+}
 
 const CURRENCIES: Currency[] = ['IDR', 'USD', 'USDT'];
 
 type Tab = 'dashboard' | 'report' | 'chart' | 'health';
 
 export default function App() {
-  const { transactions, loading, addTransaction, updateTransaction, deleteTransaction, getSummary, getMonthlyData, getCombinedSummary, getCombinedMonthlyData } = useSupabaseTransactions();
+  const [profiles, setProfiles] = useState<string[]>(() => loadProfiles());
+  const [activeProfile, setActiveProfile] = useState(() => loadActiveProfile(profiles));
+  const [profileManagerOpen, setProfileManagerOpen] = useState(false);
+
+  const { transactions, loading, addTransaction, updateTransaction, deleteTransaction, getSummary, getMonthlyData, getCombinedSummary, getCombinedMonthlyData, fixedTransactions, addFixedTransaction, updateFixedTransaction, deleteFixedTemplate, toggleFixedForMonth } = useSupabaseTransactions(activeProfile);
   useExchangeRates();
   const [authenticated, setAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [activeCurrency, setActiveCurrency] = useState<Currency>('IDR');
   const [modalOpen, setModalOpen] = useState(false);
+  const [fixedModalOpen, setFixedModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [showBalanceMoves, setShowBalanceMoves] = useState(false);
   const { theme, toggleTheme } = useTheme();
+
+  const handleSelectProfile = useCallback((name: string) => {
+    setActiveProfile(name);
+    localStorage.setItem(ACTIVE_KEY, name);
+  }, []);
+
+  const handleAddProfile = useCallback((name: string) => {
+    const next = [...profiles, name];
+    setProfiles(next);
+    saveProfiles(next);
+  }, [profiles]);
+
+  const handleRenameProfile = useCallback((oldName: string, newName: string) => {
+    const next = profiles.map(p => p === oldName ? newName : p);
+    setProfiles(next);
+    saveProfiles(next);
+    if (activeProfile === oldName) {
+      setActiveProfile(newName);
+      localStorage.setItem(ACTIVE_KEY, newName);
+    }
+  }, [profiles, activeProfile]);
+
+  const handleDeleteProfile = useCallback((name: string) => {
+    const next = profiles.filter(p => p !== name);
+    setProfiles(next);
+    saveProfiles(next);
+    if (activeProfile === name) {
+      const fallback = next[0];
+      setActiveProfile(fallback);
+      localStorage.setItem(ACTIVE_KEY, fallback);
+    }
+  }, [profiles, activeProfile]);
 
   if (!authenticated) {
     return <AuthScreen onAuthenticated={() => setAuthenticated(true)} />;
@@ -72,7 +132,40 @@ export default function App() {
       <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Studio Finance</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Studio Finance</h1>
+              <div className="relative group">
+                <button className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 rounded-md hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                  {activeProfile}
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div className="absolute top-full left-0 mt-1 w-40 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 overflow-hidden">
+                  {profiles.map(name => (
+                    <button
+                      key={name}
+                      onClick={() => handleSelectProfile(name)}
+                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                        name === activeProfile
+                          ? 'text-indigo-600 dark:text-indigo-400 font-medium'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600'
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                  <div className="border-t border-slate-200 dark:border-slate-600">
+                    <button
+                      onClick={() => setProfileManagerOpen(true)}
+                      className="w-full text-left px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors"
+                    >
+                      Manage Profiles...
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <p className="text-xs text-slate-400 dark:text-slate-400">Track income & expenses</p>
           </div>
           <div className="flex items-center gap-2">
@@ -109,6 +202,13 @@ export default function App() {
                 className="w-full py-2.5 bg-indigo-600 text-white rounded-xl font-medium text-sm hover:bg-indigo-700 transition-colors shadow-sm"
               >
                 + Add Transaction
+              </button>
+
+              <button
+                onClick={() => setFixedModalOpen(true)}
+                className="w-full py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-medium text-sm hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors shadow-sm border border-slate-200 dark:border-slate-600"
+              >
+                Fixed Monthly
               </button>
 
               <ExportCsv transactions={transactions} />
@@ -207,6 +307,28 @@ export default function App() {
           onClose={() => setModalOpen(false)}
         />
       </TransactionModal>
+
+      <FixedTransactionModal
+        isOpen={fixedModalOpen}
+        onClose={() => setFixedModalOpen(false)}
+        fixedTransactions={fixedTransactions}
+        transactions={transactions}
+        onAddFixed={addFixedTransaction}
+        onUpdateFixed={updateFixedTransaction}
+        onDeleteFixed={deleteFixedTemplate}
+        onToggleFixed={toggleFixedForMonth}
+      />
+
+      <ProfileManager
+        isOpen={profileManagerOpen}
+        onClose={() => setProfileManagerOpen(false)}
+        profiles={profiles}
+        activeProfile={activeProfile}
+        onSelect={handleSelectProfile}
+        onAdd={handleAddProfile}
+        onRename={handleRenameProfile}
+        onDelete={handleDeleteProfile}
+      />
     </div>
   );
 }
