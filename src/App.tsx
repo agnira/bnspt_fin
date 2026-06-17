@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import type { Currency, Transaction } from './types';
 import { useSupabaseTransactions } from './hooks/useSupabaseTransactions';
 import { useExchangeRates } from './hooks/useExchangeRates';
@@ -45,6 +45,18 @@ export default function App() {
   const [profiles, setProfiles] = useState<string[]>(() => loadProfiles());
   const [activeProfile, setActiveProfile] = useState(() => loadActiveProfile(profiles));
   const [profileManagerOpen, setProfileManagerOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, []);
 
   const { transactions, loading, addTransaction, updateTransaction, deleteTransaction, getSummary, getMonthlyData, getCombinedSummary, getCombinedMonthlyData, fixedTransactions, addFixedTransaction, updateFixedTransaction, deleteFixedTemplate, toggleFixedForMonth } = useSupabaseTransactions(activeProfile);
   useExchangeRates();
@@ -134,36 +146,41 @@ export default function App() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">Studio Finance</h1>
-              <div className="relative group">
-                <button className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 rounded-md hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+              <div ref={profileRef} className="relative">
+                <button
+                  onClick={() => setProfileDropdownOpen(o => !o)}
+                  className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 rounded-md hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+                >
                   {activeProfile}
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className={`w-3 h-3 transition-transform ${profileDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
-                <div className="absolute top-full left-0 mt-1 w-40 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 overflow-hidden">
-                  {profiles.map(name => (
-                    <button
-                      key={name}
-                      onClick={() => handleSelectProfile(name)}
-                      className={`w-full text-left px-3 py-2 text-sm transition-colors ${
-                        name === activeProfile
-                          ? 'text-indigo-600 dark:text-indigo-400 font-medium'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600'
-                      }`}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                  <div className="border-t border-slate-200 dark:border-slate-600">
-                    <button
-                      onClick={() => setProfileManagerOpen(true)}
-                      className="w-full text-left px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors"
-                    >
-                      Manage Profiles...
-                    </button>
+                {profileDropdownOpen && (
+                  <div className="absolute top-full left-0 mt-1 w-40 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg z-20 overflow-hidden">
+                    {profiles.map(name => (
+                      <button
+                        key={name}
+                        onClick={() => { handleSelectProfile(name); setProfileDropdownOpen(false); }}
+                        className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                          name === activeProfile
+                            ? 'text-indigo-600 dark:text-indigo-400 font-medium'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600'
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                    <div className="border-t border-slate-200 dark:border-slate-600">
+                      <button
+                        onClick={() => { setProfileManagerOpen(true); setProfileDropdownOpen(false); }}
+                        className="w-full text-left px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors"
+                      >
+                        Manage Profiles...
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
             <p className="text-xs text-slate-400 dark:text-slate-400">Track income & expenses</p>
