@@ -11,6 +11,8 @@ import Dashboard from './components/Dashboard';
 import MonthlyReport from './components/MonthlyReport';
 import FinanceChart from './components/FinanceChart';
 import HealthMonitor from './components/HealthMonitor';
+import GoalsDashboard from './components/GoalsDashboard';
+import ApiEndpoint from './components/ApiEndpoint';
 import ExportCsv from './components/ExportCsv';
 import ProfileManager from './components/ProfileManager';
 import { useTheme } from './hooks/useTheme';
@@ -39,9 +41,14 @@ function loadActiveProfile(fallback: string[]): string {
 
 const CURRENCIES: Currency[] = ['IDR', 'USD', 'USDT'];
 
-type Tab = 'dashboard' | 'report' | 'chart' | 'health';
+type Tab = 'dashboard' | 'report' | 'chart' | 'health' | 'goals';
 
 export default function App() {
+  const apiParams = new URLSearchParams(window.location.search);
+  if (apiParams.get('format') === 'json') {
+    return <ApiEndpoint />;
+  }
+
   const [profiles, setProfiles] = useState<string[]>(() => loadProfiles());
   const [activeProfile, setActiveProfile] = useState(() => loadActiveProfile(profiles));
   const [profileManagerOpen, setProfileManagerOpen] = useState(false);
@@ -270,7 +277,7 @@ export default function App() {
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                 <div className="flex border-b border-slate-200 dark:border-slate-700">
-                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health']] as const).map(([key, label]) => (
+                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health'], ['goals', 'Goals']] as const).map(([key, label]) => (
                     <button
                       key={key}
                       onClick={() => setActiveTab(key as Tab)}
@@ -291,6 +298,13 @@ export default function App() {
                     <MonthlyReport data={monthlyData} currency={activeCurrency} />
                   ) : activeTab === 'chart' ? (
                     <FinanceChart monthlyData={monthlyData} transactions={summaryTransactions} currency={activeCurrency} />
+                  ) : activeTab === 'goals' ? (
+                    <GoalsDashboard
+                      transactions={summaryTransactions}
+                      fixedTransactions={fixedTransactions}
+                      monthlyData={combinedMonthlyData}
+                      netIDR={combinedSummary.netIDR}
+                    />
                   ) : (
                     <HealthMonitor transactions={summaryTransactions} currency={activeCurrency} />
                   )}

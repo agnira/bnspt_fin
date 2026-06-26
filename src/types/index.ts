@@ -31,6 +31,9 @@ export const INCOME_CATEGORIES = [
   'Freelance',
   'Commission',
   'Passive Income',
+  'Asset Royalties',
+  'Shorts Revenue',
+  'Game Sales',
   'Other Income',
 ];
 
@@ -41,6 +44,7 @@ export const EXPENSE_CATEGORIES = [
   'Rent',
   'Utilities',
   'Marketing',
+  'Owner Draw',
   'Salary',
   'Office Supplies',
   'Food & Drinks',
