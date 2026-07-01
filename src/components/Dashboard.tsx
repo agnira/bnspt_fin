@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import type { Transaction, Currency } from '../types';
+import type { Transaction, FixedTransaction, Currency } from '../types';
 import { CURRENCY_RATES } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
@@ -28,6 +29,7 @@ interface Props {
   summary: CombinedSummary;
   monthlyData: MonthlyData[];
   transactions: Transaction[];
+  fixedTransactions: FixedTransaction[];
 }
 
 const CURRENCY_LABELS: Record<Currency, string> = { IDR: 'Indonesian Rupiah', USD: 'US Dollar', USDT: 'Tether' };
@@ -72,7 +74,7 @@ function HealthCard({ title, ratio, health }: { title: string; ratio: number; he
   );
 }
 
-export default function Dashboard({ summary, monthlyData, transactions }: Props) {
+export default function Dashboard({ summary, monthlyData, transactions, fixedTransactions }: Props) {
   const { totalIncomeIDR, totalExpenseIDR, netIDR, perCurrency } = summary;
 
   const cm = currentMonthLabel();
@@ -88,6 +90,14 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
     ? monthsWithData.reduce((s, d) => s + (d.expense / d.income) * 100, 0) / monthsWithData.length
     : 100;
   const avgHealth = healthFromRatio(avgRatio);
+
+  const [unpaidOpen, setUnpaidOpen] = useState(false);
+
+  const unpaidExpenses = fixedTransactions.filter(ft => {
+    if (ft.type !== 'expense') return false;
+    return !transactions.some(t => t.fixed_id === ft.id && t.date.startsWith(cm));
+  });
+  const unpaidTotal = unpaidExpenses.reduce((s, ft) => s + ft.amount * CURRENCY_RATES[ft.currency], 0);
 
   const expenseByCategory = transactions
     .filter(t => t.type === 'expense')
@@ -135,6 +145,51 @@ export default function Dashboard({ summary, monthlyData, transactions }: Props)
           bg={cmNet >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-rose-50 border-rose-200'}
         />
       </div>
+
+      {/* Unpaid Fixed Items */}
+      {fixedTransactions.length > 0 && (
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+          <button onClick={() => setUnpaidOpen(o => !o)} className="w-full flex items-center justify-between mb-3 text-left">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Unpaid Fixed Items — {cm}
+            </h3>
+            <div className="flex items-center gap-2">
+              {unpaidExpenses.length > 0 ? (
+                <span className="text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400 px-2 py-0.5 rounded-full">
+                  {unpaidExpenses.length} items &middot; {formatCurrency(unpaidTotal, 'IDR')}
+                </span>
+              ) : (
+                <span className="text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+                  All covered ✓
+                </span>
+              )}
+              <svg className={`w-4 h-4 text-slate-400 transition-transform ${unpaidOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          {unpaidOpen && (
+            unpaidExpenses.length === 0 ? (
+              <p className="text-xs text-slate-400 dark:text-slate-500">All monthly obligations are covered.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {unpaidExpenses.map(ft => (
+                  <div key={ft.id} className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-rose-500">●</span>
+                      <span className="text-slate-700 dark:text-slate-200 truncate">{ft.description || ft.category}</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">{ft.category}</span>
+                    </div>
+                    <span className="font-medium text-rose-600 dark:text-rose-400 shrink-0 ml-2">
+                      {formatCurrency(ft.amount, ft.currency)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {monthsWithData.length > 0 ? (

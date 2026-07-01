@@ -12,6 +12,7 @@ import MonthlyReport from './components/MonthlyReport';
 import FinanceChart from './components/FinanceChart';
 import HealthMonitor from './components/HealthMonitor';
 import GoalsDashboard from './components/GoalsDashboard';
+import GamificationDashboard from './components/GamificationDashboard';
 import ApiEndpoint from './components/ApiEndpoint';
 import ExportCsv from './components/ExportCsv';
 import ProfileManager from './components/ProfileManager';
@@ -41,7 +42,7 @@ function loadActiveProfile(fallback: string[]): string {
 
 const CURRENCIES: Currency[] = ['IDR', 'USD', 'USDT'];
 
-type Tab = 'dashboard' | 'report' | 'chart' | 'health' | 'goals';
+type Tab = 'dashboard' | 'report' | 'chart' | 'health' | 'goals' | 'gamification';
 
 export default function App() {
   const apiParams = new URLSearchParams(window.location.search);
@@ -277,7 +278,7 @@ export default function App() {
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                 <div className="flex border-b border-slate-200 dark:border-slate-700">
-                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health'], ['goals', 'Goals']] as const).map(([key, label]) => (
+                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health'], ['goals', 'Goals'], ['gamification', 'Gamification']] as const).map(([key, label]) => (
                     <button
                       key={key}
                       onClick={() => setActiveTab(key as Tab)}
@@ -293,7 +294,7 @@ export default function App() {
                 </div>
                 <div className="p-5">
                   {isDashboard ? (
-                    <Dashboard summary={combinedSummary} monthlyData={combinedMonthlyData} transactions={summaryTransactions} />
+                    <Dashboard summary={combinedSummary} monthlyData={combinedMonthlyData} transactions={summaryTransactions} fixedTransactions={fixedTransactions} />
                   ) : activeTab === 'report' ? (
                     <MonthlyReport data={monthlyData} currency={activeCurrency} />
                   ) : activeTab === 'chart' ? (
@@ -304,6 +305,12 @@ export default function App() {
                       fixedTransactions={fixedTransactions}
                       monthlyData={combinedMonthlyData}
                       netIDR={combinedSummary.netIDR}
+                    />
+                  ) : activeTab === 'gamification' ? (
+                    <GamificationDashboard
+                      transactions={summaryTransactions}
+                      fixedTransactions={fixedTransactions}
+                      profileName={activeProfile}
                     />
                   ) : (
                     <HealthMonitor transactions={summaryTransactions} currency={activeCurrency} />

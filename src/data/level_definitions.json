@@ -1,0 +1,12 @@
+[
+  { "level": 1,  "title": "Newbie",           "xp_required": 0,     "badge_emoji": "🌱" },
+  { "level": 2,  "title": "Budget Survivor",   "xp_required": 500,  "badge_emoji": "🛡️" },
+  { "level": 3,  "title": "Cashflow Guardian", "xp_required": 1500, "badge_emoji": "⚔️" },
+  { "level": 4,  "title": "Finance Knight",    "xp_required": 3000, "badge_emoji": "🗡️" },
+  { "level": 5,  "title": "Treasury Baron",    "xp_required": 6000, "badge_emoji": "🏰" },
+  { "level": 6,  "title": "Money Sage",        "xp_required": 10000,"badge_emoji": "🧙" },
+  { "level": 7,  "title": "Bank of BANAS",     "xp_required": 18000,"badge_emoji": "🏦" },
+  { "level": 8,  "title": "Financial Wizard",  "xp_required": 30000,"badge_emoji": "🔮" },
+  { "level": 9,  "title": "Wealth Dragon",     "xp_required": 50000,"badge_emoji": "🐉" },
+  { "level": 10, "title": "Freedom King 👑",    "xp_required": 80000,"badge_emoji": "👑" }
+]

@@ -46,7 +46,7 @@ src/
 
 ## Database (Supabase)
 
-Two tables: `transactions` and `fixed_transactions`. Full schema and example queries in `api.md`.
+Five tables: `transactions`, `fixed_transactions`, `gamification_state`, `xp_log`, `reward_log`. Full schema in `migration.sql`.
 
 - All queries filter by `profile_name`. Always include this filter.
 - `fixed_id` on `transactions` links to `fixed_transactions` (for recurring monthly entries).
@@ -72,7 +72,23 @@ Added in `GoalsDashboard.tsx`. Five sections:
 
 All financial targets are derived live from `fixed_transactions` data.
 
-## API for AI agents
+## Gamification tab
+
+Added in `GamificationDashboard.tsx`. Six sections:
+- **Hero** — level badge emoji + title, XP progress bar, streak flame
+- **This Month** — tier badge, stats (XP earned, streak), available rewards with claim button
+- **Target Progress** — 4 bars (Bronze→Platinum) showing income vs burn thresholds
+- **XP History** — 6-month bar chart using Recharts
+- **Activity Feed** — recent XP log entries with icons
+- **Level Roadmap** — all 10 levels from `src/data/level_definitions.json` with current position highlighted
+
+Auto-evaluates the current month on load using `useGamification` hook. Manual "Evaluate Now" button also available.
+
+Level definitions stored in `src/data/level_definitions.json`. Levels range from L1 "Newbie" (0 XP) to L10 "Freedom King 👑" (80,000 XP).
+
+## APIs for AI agents
+
+### Finance API
 
 **Supabase Edge Function** (pre-computed, no hallucination risk):
 ```
@@ -87,7 +103,25 @@ https://qidrhgwrynorskmyzmbm.supabase.co/functions/v1/finance-api
 | `offset` | Offset for `type=full` (default 0) |
 | `date_from` / `date_to` | Date range for `type=full` (`YYYY-MM-DD`) |
 
-Returns the same computed data as the Goals tab — no raw calculations needed.
+Returns the same computed data as the Goals tab.
+
+### Gamification API
+
+```
+https://qidrhgwrynorskmyzmbm.supabase.co/functions/v1/gamification-api
+```
+
+| Param | Values |
+|---|---|
+| `action` | `state` (default), `history`, `evaluate`, `claim-reward` |
+| `profile` | Profile name (default `Business`) |
+| `month` | `YYYY-MM` for `history` and `evaluate` (default: current month) |
+| `reward_id` | Reward UUID for `claim-reward` |
+
+**`action=state`** — Returns level, XP, streak, progress, month result.
+**`action=history&month=YYYY-MM`** — Returns XP entries and rewards for that month.
+**`action=evaluate`** — Reads finance data, computes tier/XP/streak/rewards, writes to gamification tables, returns result.
+**`action=claim-reward&reward_id=UUID`** — Marks reward as claimed.
 
 **Client-side JSON endpoint** (browser-based agents only):
 ```
