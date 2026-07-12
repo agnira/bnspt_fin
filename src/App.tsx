@@ -13,6 +13,7 @@ import FinanceChart from './components/FinanceChart';
 import HealthMonitor from './components/HealthMonitor';
 import GoalsDashboard from './components/GoalsDashboard';
 import GamificationDashboard from './components/GamificationDashboard';
+import InvestmentDashboard from './components/InvestmentDashboard';
 import ApiEndpoint from './components/ApiEndpoint';
 import ExportCsv from './components/ExportCsv';
 import ProfileManager from './components/ProfileManager';
@@ -42,7 +43,7 @@ function loadActiveProfile(fallback: string[]): string {
 
 const CURRENCIES: Currency[] = ['IDR', 'USD', 'USDT'];
 
-type Tab = 'dashboard' | 'report' | 'chart' | 'health' | 'goals' | 'gamification';
+type Tab = 'dashboard' | 'report' | 'chart' | 'health' | 'goals' | 'investment' | 'gamification';
 
 export default function App() {
   const apiParams = new URLSearchParams(window.location.search);
@@ -278,7 +279,7 @@ export default function App() {
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                 <div className="flex border-b border-slate-200 dark:border-slate-700">
-                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health'], ['goals', 'Goals'], ['gamification', 'Gamification']] as const).map(([key, label]) => (
+                  {([['dashboard', 'Dashboard'], ['report', 'Report'], ['chart', 'Charts'], ['health', 'Health'], ['goals', 'Goals'], ['investment', 'Invest'], ['gamification', 'Gamification']] as const).map(([key, label]) => (
                     <button
                       key={key}
                       onClick={() => setActiveTab(key as Tab)}
@@ -305,6 +306,13 @@ export default function App() {
                       fixedTransactions={fixedTransactions}
                       monthlyData={combinedMonthlyData}
                       netIDR={combinedSummary.netIDR}
+                    />
+                  ) : activeTab === 'investment' ? (
+                    <InvestmentDashboard
+                      transactions={summaryTransactions}
+                      fixedTransactions={fixedTransactions}
+                      netIDR={combinedSummary.netIDR}
+                      profileName={activeProfile}
                     />
                   ) : activeTab === 'gamification' ? (
                     <GamificationDashboard

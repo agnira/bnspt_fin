@@ -1,4 +1,3 @@
--- Run this in your Supabase SQL Editor
 
 -- Add fixed_id to transactions
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS fixed_id UUID REFERENCES fixed_transactions(id) ON DELETE SET NULL;
@@ -76,3 +75,61 @@ ALTER TABLE reward_log ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all on reward_log" ON reward_log;
 CREATE POLICY "Allow all on reward_log"
   ON reward_log FOR ALL USING (true) WITH CHECK (true);
+
+-- Investment tables
+CREATE TABLE IF NOT EXISTS investment_accounts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_name TEXT NOT NULL DEFAULT 'Business',
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  platform TEXT,
+  currency TEXT DEFAULT 'IDR',
+  target_allocation_pct NUMERIC(5,2),
+  is_buffer BOOLEAN DEFAULT FALSE,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE investment_accounts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on investment_accounts" ON investment_accounts;
+CREATE POLICY "Allow all on investment_accounts"
+  ON investment_accounts FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS investment_contributions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_name TEXT NOT NULL DEFAULT 'Business',
+  account_id UUID NOT NULL,
+  transaction_date DATE NOT NULL,
+  amount NUMERIC(15,2) NOT NULL,
+  currency TEXT DEFAULT 'IDR',
+  rate_idr NUMERIC(12,2),
+  amount_idr NUMERIC(15,2) NOT NULL,
+  income_that_month NUMERIC(15,2),
+  tier_at_contribution TEXT,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE investment_contributions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on investment_contributions" ON investment_contributions;
+CREATE POLICY "Allow all on investment_contributions"
+  ON investment_contributions FOR ALL USING (true) WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS portfolio_valuations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_name TEXT NOT NULL DEFAULT 'Business',
+  account_id UUID NOT NULL,
+  valuation_date DATE NOT NULL,
+  total_value NUMERIC(15,2) NOT NULL,
+  cost_basis NUMERIC(15,2),
+  currency TEXT DEFAULT 'IDR',
+  rate_idr NUMERIC(12,2),
+  value_idr NUMERIC(15,2) NOT NULL,
+  source TEXT DEFAULT 'manual',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE portfolio_valuations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on portfolio_valuations" ON portfolio_valuations;
+CREATE POLICY "Allow all on portfolio_valuations"
+  ON portfolio_valuations FOR ALL USING (true) WITH CHECK (true);
